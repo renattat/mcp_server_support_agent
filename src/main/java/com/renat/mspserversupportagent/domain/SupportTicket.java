@@ -50,4 +50,80 @@ public class SupportTicket {
     private LocalDateTime createdAt;
 
     private LocalDateTime resolvedAt;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+    public void setOrder(CustomerOrder order) {
+        this.order = order;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
+    }
+
+    public void setChannel(Enums.Channel channel) {
+        this.channel = channel;
+    }
+
+    public void setSubject(String subject) {
+        this.subject = subject;
+    }
+
+    public void setRawMessage(String rawMessage) {
+        this.rawMessage = rawMessage;
+    }
+
+    public void setDetectedLanguage(String detectedLanguage) {
+        this.detectedLanguage = detectedLanguage;
+    }
+
+    public void setIntent(Enums.Intent intent) {
+        this.intent = intent;
+    }
+
+    public void setSentiment(Enums.Sentiment sentiment) {
+        this.sentiment = sentiment;
+    }
+
+    public void setStatus(Enums.TicketStatus status) {
+        this.status = status;
+    }
+
+    public void setResolution(String resolution) {
+        this.resolution = resolution;
+    }
+
+    public void setResolvedAt(LocalDateTime resolvedAt) {
+        this.resolvedAt = resolvedAt;
+    }
+
+    public String getSubject() {
+        return subject;
+    }
+
+    public Enums.Intent getIntent() {
+        return intent;
+    }
+
+    public Enums.Sentiment getSentiment() {
+        return sentiment;
+    }
+
+    public Enums.TicketStatus getStatus() {
+        return status;
+    }
+
+    public String getResolution() {
+        return resolution;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

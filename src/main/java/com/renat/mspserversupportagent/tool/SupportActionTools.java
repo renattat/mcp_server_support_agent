@@ -43,7 +43,7 @@ public class SupportActionTools {
     public SupportDtos.RefundResult issueRefund(
             @McpToolParam(description = "the order number to refund against, e.g. 4471")
             String orderNumber,
-            @McpToolParam(description = "The amount to refund, e.g. 199.99")
+            @McpToolParam(description = "The amount to refund as a NUMBER. CRITICAL: Provide this as a raw JSON number (e.g., 199.99), NEVER as a string with quotes (e.g., '199.99' or \"199.99\").")
             BigDecimal amount,
             @McpToolParam(description = "The the money is going back")
             Enums.RefundType refundType,

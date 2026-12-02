@@ -28,6 +28,7 @@ services:
       - "8081:8080"
     depends_on:
       - mysql
+#  http://localhost:8081/ - UI for MySQL
 
 # Top-level named volume keeps the MySQL data files on the host's Docker
 # storage so nothing is lost when the container stops or is recreated.

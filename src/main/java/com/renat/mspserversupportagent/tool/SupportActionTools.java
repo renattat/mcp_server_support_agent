@@ -49,8 +49,10 @@ public class SupportActionTools {
             Enums.RefundType refundType,
             @McpToolParam(description = "A short human-readable reason for the refund")
             String reason,
-            @McpToolParam(required = false, description = "Transaction reference of the " +
-                    "specific charge being reversed; optional. If given, that payment is marked REFUNDED.")
+            @McpToolParam(required = false, description = "Transaction reference of the specific charge being reversed. " +
+                    "MUST be a valid transaction reference from the payment system (e.g., 'TXN-12345'). " +
+                    "NEVER use wildcards like '*' or placeholder values. " +
+                    "If you don't know the exact reference, first call 'get_payments' tool to find it.")
             String transactionalRef) {
 
         CustomerOrder order = requireOrder(orderNumber);

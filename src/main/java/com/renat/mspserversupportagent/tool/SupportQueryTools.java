@@ -3,6 +3,7 @@ package com.renat.mspserversupportagent.tool;
 import com.renat.mspserversupportagent.domain.Customer;
 import com.renat.mspserversupportagent.domain.CustomerOrder;
 import com.renat.mspserversupportagent.domain.Payment;
+import com.renat.mspserversupportagent.domain.Product;
 import com.renat.mspserversupportagent.dto.SupportDtos;
 import com.renat.mspserversupportagent.repository.*;
 import org.springframework.ai.mcp.annotation.McpTool;
@@ -10,6 +11,7 @@ import org.springframework.ai.mcp.annotation.McpToolParam;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -62,10 +64,59 @@ public class SupportQueryTools {
 
     @McpTool(name = "get_order_by_number", description = "Fetch a single order by its order number (the reference customers quote, e.g. \"#4471\", including line items " +
             " and every payments charged against it")
-
     private SupportDtos.CustomerInfo toCustomerInfo(Customer c) {
         return new SupportDtos.CustomerInfo(c.getId(), c.getFullName(), c.getEmail(), c.getPhone(),
                 c.getPreferredLanguage(), c.getLoyaltyTier().name());
+    }
+
+    @McpTool(name = "lookup_product_by_name_or_sku",
+            description = "Search for products by name or SKU. Returns product details including price, specifications, and warranty period. " +
+                    "Use this when customers ask about product features, availability, or warranty.")
+    public List<SupportDtos.ProductInfo> lookupProductByNameOrSku(
+            @McpToolParam(description = "Product name or SKU to search for, e.g., 'ZenFlow Yoga Mat' or 'YOGA-08'")
+            String query) {
+
+        List<Product> prods = products.findByNameContainingIgnoreCaseOrSkuContainingIgnoreCase(query.trim(), query.trim());
+
+        return prods.stream()
+                .map(this::toProductInfo)
+                .toList();
+    }
+
+    @McpTool(name = "check_warranty_status",
+            description = "Check if a product is still under warranty based on the order date and warranty period. " +
+                    "Returns warranty end date and whether the product is currently covered.")
+    public SupportDtos.WarrantyStatus checkWarrantyStatus(
+            @McpToolParam(description = "The order number, e.g., '4471'")
+            String orderNumber,
+            @McpToolParam(description = "The product SKU, e.g., 'YOGA-08'")
+            String sku) {
+
+        CustomerOrder order = orders.findByOrderNumber(orderNumber.trim())
+                .orElseThrow(() -> new IllegalArgumentException("No order found with number: " + orderNumber));
+
+        Product product = products.findBySkuIgnoreCase(sku.trim())
+                .orElseThrow(() -> new IllegalArgumentException("No product found with SKU: " + sku));
+
+        LocalDate warrantyEndDate = order.getOrderDate().plusMonths(product.getWarrantyMonths());
+        boolean inWarranty = LocalDate.now().isBefore(warrantyEndDate);
+
+        String summary = String.format("Product '%s' (SKU: %s) from order %s has %d months warranty. " +
+                        "Warranty end date: %s. Currently %s warranty.",
+                product.getName(), sku, orderNumber, product.getWarrantyMonths(),
+                warrantyEndDate, inWarranty ? "IN" : "OUT OF");
+
+        return new SupportDtos.WarrantyStatus(
+                orderNumber, sku, product.getName(),
+                order.getOrderDate(), product.getWarrantyMonths(),
+                warrantyEndDate, inWarranty, summary);
+    }
+
+    private SupportDtos.ProductInfo toProductInfo(Product p) {
+        return new SupportDtos.ProductInfo(
+                p.getId(), p.getSku(), p.getName(), p.getDescription(),
+                p.getCategory(), p.getPrice(), p.getCurrency(),
+                p.getSpecifications(), p.getWarrantyMonths(), p.getStockQuantity());
     }
 
     private SupportDtos.OrderDetails toOrderDetails(CustomerOrder order) {
